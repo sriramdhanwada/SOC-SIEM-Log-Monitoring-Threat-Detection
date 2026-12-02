@@ -346,4 +346,3 @@ SIEM monitoring · Splunk Enterprise · SPL (including `rex`, `stats`, `timechar
 
 This project gave me hands-on experience with SIEM-based monitoring, from endpoint telemetry collection through detection engineering, alerting, dashboarding, and incident reporting. It builds the foundational skills needed for a SOC Analyst Level 1 role, and it documents both what my detections catch and where they fall short.
 
-**Next:** Project 2 – Windows & Linux Log Analysis Lab

@@ -1,22 +1,27 @@
 # 03 Sysmon and Process Monitoring
 
 ## Overview
-This section focuses on monitoring Windows process activity using Microsoft Sysmon and investigating process execution events through Splunk.
 
-The objective was to understand how processes are created, how parent and child processes interact, and how suspicious command-line activity can be investigated by a SOC analyst.
+This section focuses on Windows endpoint process monitoring using Microsoft Sysmon and Windows Security auditing. The collected events were investigated through Splunk to understand process execution, parent-child relationships, command-line activity, and potentially suspicious PowerShell behavior.
+
+The objective was to develop practical skills in endpoint event analysis and process-based threat investigation.
 
 ## Objectives
+
 - Understand Sysmon and its role in endpoint monitoring.
 - Analyze Sysmon Event ID 1 (Process Creation).
-- Analyze Windows Security Event ID 4688 (Process Creation).
-- Investigate process names and executable paths.
+- Understand Windows Security Event ID 4688 (Process Creation).
+- Investigate process names, executable paths, and command-line arguments.
 - Examine parent-child process relationships.
-- Analyze PowerShell execution activity.
-- Use Splunk to investigate endpoint events.
+- Identify encoded PowerShell execution.
+- Investigate PowerShell download-attempt activity.
+- Use Splunk SPL to filter and correlate process events.
 
 ## Tools Used
+
 - Windows 11
 - Microsoft Sysmon
+- Windows Security Event Logs
 - Splunk Enterprise
 - Splunk Universal Forwarder
 - Windows Event Viewer
@@ -24,11 +29,14 @@ The objective was to understand how processes are created, how parent and child 
 
 ## Activities Performed
 
-### 1. Sysmon Configuration
-Configured Sysmon and verified that its operational events were being generated and collected.
+### 1. Process Creation Event Analysis
 
-### 2. Process Creation Monitoring
+Examined Windows Security Event ID 4688 to understand process creation auditing and identify information associated with newly created processes.
+
+### 2. Sysmon Process Monitoring
+
 Analyzed Sysmon Event ID 1 to investigate:
+
 - Process image
 - Process ID
 - Parent process
@@ -37,35 +45,50 @@ Analyzed Sysmon Event ID 1 to investigate:
 - User account
 - Process creation timestamp
 
-### 3. Windows Security Process Creation Monitoring
-Analyzed Windows Security Event ID 4688 to investigate process creation activity, including the newly created process and its parent process.
+### 3. Process Field Extraction
 
-### 4. PowerShell Investigation
-Examined PowerShell execution events and reviewed command-line information to understand process behavior.
+Used Splunk searches and field extraction techniques to retrieve useful process information from raw event data.
 
-### 5. Parent-Child Process Analysis
-Investigated relationships between parent and child processes to understand process execution chains and identify activity requiring further investigation.
+### 4. Encoded PowerShell Investigation
 
-### 6. Process Activity Analysis in Splunk
-Used Splunk searches to filter, examine, and correlate Sysmon process creation events.
+Investigated PowerShell command-line activity containing encoded commands. Examined the execution details to understand why encoded PowerShell may require additional investigation.
+
+### 5. PowerShell Download Attempt Investigation
+
+Analyzed a controlled PowerShell `Invoke-WebRequest` command-line event to understand how download-related activity can be identified through process telemetry.
+
+The observed command referenced a reserved `.invalid` domain. This was a controlled investigation exercise, not evidence of a successful download or malware infection.
+
+### 6. Parent-Child Process Analysis
+
+Investigated parent-child process relationships to understand how processes are launched and how execution chains can provide useful security context.
+
+### 7. Process Command-Line Correlation
+
+Used Splunk SPL to filter and correlate process creation events and examine command-line information during endpoint investigations.
 
 ## Investigation Findings
-- Successfully collected Sysmon process creation events.
-- Identified process names and executable paths.
+
+- Analyzed Windows Security Event ID 4688 process creation activity.
+- Successfully collected and investigated Sysmon Event ID 1 events.
+- Extracted relevant process and command-line fields.
+- Identified encoded PowerShell execution activity.
+- Investigated a controlled PowerShell download-attempt event.
 - Examined parent-child process relationships.
-- Investigated PowerShell command-line activity.
-- Practiced identifying process behavior that may require additional investigation.
-- Analyzed Windows Security Event ID 4688 for process creation activity.
+- Practiced correlating process execution details using Splunk.
 
 ## Skills Demonstrated
-- Endpoint Monitoring
+
+- Windows Process Monitoring
 - Sysmon Event Analysis
-- Process Investigation
+- Windows Security Event Analysis
+- Process Creation Investigation
 - PowerShell Activity Analysis
+- Command-Line Investigation
 - Parent-Child Process Analysis
 - Splunk SPL
-- Security Event Investigation
-- Windows Security Event Log Analysis
+- Endpoint Threat Investigation
 
 ## Conclusion
-This exercise provided practical experience in Windows endpoint monitoring using Sysmon. It demonstrated how process creation events and command-line information can help SOC analysts investigate suspicious endpoint activity.
+
+This exercise provided practical experience in Windows endpoint monitoring and process investigation. By analyzing Windows Security Event ID 4688 and Sysmon Event ID 1, I learned how process creation events, command-line arguments, and parent-child relationships can support SOC investigations and help identify activity requiring further analysis.

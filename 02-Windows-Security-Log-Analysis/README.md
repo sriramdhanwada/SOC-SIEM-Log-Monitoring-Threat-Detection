@@ -4,7 +4,9 @@
 
 This section focuses on investigating Windows Security Event Logs using Splunk Enterprise. The objective was to analyze authentication activity, investigate successful and failed logon events, identify repeated authentication failures, and develop detection searches for potential brute-force and password-spraying activity.
 
-The exercise also covered alert configuration, source IP normalization, multi-account correlation, and detection validation using controlled lab events.
+The exercise also covered Windows logon types, authentication patterns across multiple accounts, source IP analysis, Splunk alert configuration, and detection validation using controlled lab events.
+
+The final implemented failed-login detection was specifically scoped to the dedicated `SOC-Test-User` lab account.
 
 ## Objectives
 
@@ -13,8 +15,8 @@ The exercise also covered alert configuration, source IP normalization, multi-ac
 - Investigate Windows Security Event IDs 4624 and 4625.
 - Understand Windows logon types.
 - Identify repeated failed login attempts.
-- Investigate authentication failures across multiple accounts.
-- Develop brute-force and password-spraying detection searches.
+- Explore authentication failure patterns across multiple accounts.
+- Understand brute-force and password-spraying detection approaches.
 - Configure and validate Splunk alerts.
 
 ## Tools Used
@@ -43,7 +45,7 @@ Analyzed failed logon events to extract and investigate:
 - Logon type
 - Event timestamp
 
-Investigated failed authentication activity across multiple test accounts.
+Explored authentication failure patterns using lab accounts.
 
 ### 3. Successful Login Investigation – Event ID 4624
 
@@ -59,44 +61,48 @@ Studied common Windows logon types:
 - Type 7 – Workstation unlock
 - Type 10 – Remote Interactive logon
 
-### 5. Brute-Force and Password-Spraying Detection
+### 5. Brute-Force and Password-Spraying Detection Concepts
 
-Developed Splunk searches to investigate repeated authentication failures.
+Explored Splunk searches for investigating repeated authentication failures.
 
 The investigation covered:
 
 - Repeated failed logins against individual accounts.
-- Failed authentication attempts across multiple accounts.
+- Authentication failures across multiple accounts.
 - Account identification and filtering.
-- Source IP normalization.
+- Source IP analysis.
 - Correlation of authentication failures.
 - Detection search optimization and historical validation.
 
-The detection approach helped distinguish between two common authentication attack patterns:
+The exercise covered two common authentication attack patterns:
 
 - **Brute Force:** Repeated password attempts against an individual account.
 - **Password Spraying:** Attempts using a smaller set of passwords across multiple accounts.
 
 These patterns are indicators for further investigation, not automatic proof of an attack.
 
-### 6. Splunk Alert Configuration
+### 6. Final Failed-Login Detection
 
-Created and configured scheduled Splunk alerts for authentication-related detection searches.
+The final implemented detection focused on Windows Security Event ID 4625 for the dedicated `SOC-Test-User` account.
 
-The work included:
+Detection logic:
 
-- Configuring alert search conditions.
-- Setting the search time range.
-- Configuring the scheduled execution interval.
-- Defining alert trigger conditions.
-- Enabling the alert.
-- Reviewing triggered alert results and execution history.
+- Counts failed logons within a rolling five-minute window.
+- Triggers when five or more failures are observed.
+- Uses a scheduled Splunk alert that runs every minute.
+- Searches the last 300 seconds of events.
+- Uses a 300-second alert throttle to reduce repeated notifications.
+- Assigns Medium severity.
+
+The detection was validated using five controlled failed logon attempts against the lab account.
+
+The observed source address was `127.0.0.1` (loopback), confirming that the activity originated from the local test environment.
 
 ### 7. Detection Validation
 
-Generated controlled authentication failures using lab accounts to validate detection searches.
+Generated controlled authentication failures to validate the detection search.
 
-Reviewed fresh Event ID 4625 events, scheduled search activity, alert execution results, and time-bucket validation.
+Reviewed fresh Event ID 4625 events, scheduled search activity, alert execution results, and detection results.
 
 The validation demonstrated how authentication detection searches and scheduled alerts can be tested in a controlled environment.
 
@@ -105,12 +111,13 @@ The validation demonstrated how authentication detection searches and scheduled 
 - Successfully identified Windows failed logon events (4625).
 - Examined successful logon events (4624).
 - Investigated authentication details and Windows logon types.
-- Correlated failed authentication attempts across multiple accounts.
-- Developed detection searches for brute-force and password-spraying patterns.
-- Configured and enabled scheduled Splunk alerts.
-- Validated detection searches using controlled lab activity.
+- Explored authentication failure patterns across multiple accounts.
+- Studied brute-force and password-spraying detection approaches.
+- Implemented a failed-login detection scoped to `SOC-Test-User`.
+- Configured and enabled a scheduled Splunk alert.
+- Validated the detection using five controlled failed logon attempts.
 
-The observed authentication activity was generated during controlled testing. Detection results require additional investigation and contextual correlation before classifying activity as malicious.
+The observed authentication activity was generated during controlled testing. No confirmed external brute-force or password-spraying attack was identified.
 
 ## Skills Demonstrated
 
@@ -118,10 +125,10 @@ The observed authentication activity was generated during controlled testing. De
 - Authentication Monitoring
 - Windows Event ID Investigation
 - Splunk Search Processing Language (SPL)
-- Brute-Force Detection
-- Password-Spraying Detection
-- Multi-Account Correlation
-- Source IP Normalization
+- Brute-Force Detection Concepts
+- Password-Spraying Detection Concepts
+- Authentication Event Correlation
+- Source IP Analysis
 - Splunk Alert Configuration
 - Detection Validation
 - Security Event Investigation
@@ -130,6 +137,6 @@ The observed authentication activity was generated during controlled testing. De
 
 This exercise provided practical experience in Windows authentication monitoring, security event investigation, and detection engineering.
 
-It demonstrated how a SOC analyst can use Windows Security Event Logs and Splunk to investigate failed authentication patterns, correlate activity across multiple accounts, identify potential brute-force and password-spraying behavior, and configure scheduled alerts.
+It demonstrated how a SOC analyst can use Windows Security Event Logs and Splunk to investigate failed authentication patterns, understand brute-force and password-spraying behavior, and configure scheduled alerts.
 
-All detection activities were performed and validated using controlled lab events. Further investigation and environment-specific tuning would be required before deploying these detections in production.
+The final failed-login detection was implemented and validated against a dedicated lab account using controlled events. Further investigation, multi-account correlation, and environment-specific tuning would be required before deploying broader authentication detections in production.
